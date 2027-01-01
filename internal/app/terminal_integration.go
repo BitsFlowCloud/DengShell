@@ -30,7 +30,14 @@ func terminalQuote(value string) string { return "'" + strings.ReplaceAll(value,
 
 // Production sessions hold a locally generated launch plan. Fixtures that
 // construct a Session directly retain the bounded remote-preparation fallback.
+func isDropbearServerVersion(version []byte) bool {
+	return strings.Contains(strings.ToLower(string(version)), "dropbear")
+}
+
 func (s *Session) prepareTerminalIntegration() terminalIntegration {
+	if s.client != nil && isDropbearServerVersion(s.client.ServerVersion()) {
+		return terminalIntegration{}
+	}
 	if s.preparedIntegration != nil {
 		return *s.preparedIntegration
 	}
